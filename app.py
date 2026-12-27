@@ -5,6 +5,8 @@ import numpy as np
 import joblib
 import matplotlib.pyplot as plt
 import seaborn as sns
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import train_test_split
 
 # ----------------------------------------------------
 # Browser Window Configuration
@@ -27,12 +29,43 @@ Use the sidebar on the left to input your product's details, and the AI will cal
 ASSETS_DIR = Path(__file__).resolve().parent / "streamlit_assets"
 MODEL_PATH = ASSETS_DIR / "dynamic_pricing_rf_model.pkl"
 SCHEMA_PATH = ASSETS_DIR / "model_feature_schema.pkl"
+FEATURES_PATH = ASSETS_DIR / "features_df.csv"
+DEFAULT_FEATURE_COLS = [
+    "price_usd",
+    "cost_usd",
+    "click_velocity",
+    "cart_to_view_ratio",
+    "gross_margin_pct",
+]
+
+
+def _train_model_from_features():
+    """Rebuild the Random Forest model from features_df.csv if pickle loading fails."""
+    features_df = pd.read_csv(FEATURES_PATH)
+    X_train, _, y_train, _ = train_test_split(
+        features_df[DEFAULT_FEATURE_COLS],
+        features_df["conversion_rate"],
+        test_size=0.2,
+        random_state=42,
+    )
+    model = RandomForestRegressor(n_estimators=100, random_state=42)
+    model.fit(X_train, y_train)
+    return model, DEFAULT_FEATURE_COLS
+
 
 @st.cache_resource
 def load_ml_assets():
-    model = joblib.load(MODEL_PATH)
-    feature_cols = joblib.load(SCHEMA_PATH)
-    return model, feature_cols
+    try:
+        model = joblib.load(MODEL_PATH)
+        feature_cols = joblib.load(SCHEMA_PATH)
+        smoke_input = pd.DataFrame([{col: 1.0 for col in feature_cols}])
+        model.predict(smoke_input)
+        return model, feature_cols
+    except Exception as pkl_error:
+        if FEATURES_PATH.exists():
+            return _train_model_from_features()
+        raise pkl_error
+
 
 try:
     pricing_model, feature_cols = load_ml_assets()
