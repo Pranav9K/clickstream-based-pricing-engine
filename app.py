@@ -1,3 +1,4 @@
+from pathlib import Path
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -23,16 +24,23 @@ Use the sidebar on the left to input your product's details, and the AI will cal
 # ----------------------------------------------------
 # Loading Machine Learning Artifacts
 # ----------------------------------------------------
+ASSETS_DIR = Path(__file__).resolve().parent / "streamlit_assets"
+MODEL_PATH = ASSETS_DIR / "dynamic_pricing_rf_model.pkl"
+SCHEMA_PATH = ASSETS_DIR / "model_feature_schema.pkl"
+
 @st.cache_resource
 def load_ml_assets():
-    model = joblib.load('streamlit_assets/dynamic_pricing_rf_model.pkl')
-    feature_cols = joblib.load('streamlit_assets/model_feature_schema.pkl')
+    model = joblib.load(MODEL_PATH)
+    feature_cols = joblib.load(SCHEMA_PATH)
     return model, feature_cols
 
 try:
     pricing_model, feature_cols = load_ml_assets()
+except FileNotFoundError as e:
+    st.error(f"⚠️ System Error: Missing AI model files in '{ASSETS_DIR}'. ({e})")
+    st.stop()
 except Exception as e:
-    st.error("⚠️ System Error: Missing AI model files. Ensure your model is saved in the 'streamlit_assets' folder!")
+    st.error(f"⚠️ System Error: Failed to load AI model assets from '{ASSETS_DIR}': {e}")
     st.stop()
 
 # ----------------------------------------------------
