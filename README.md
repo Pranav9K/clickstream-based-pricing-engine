@@ -45,10 +45,12 @@ The repository maintains a clean, decoupled layout keeping your operational code
 ```text
 clickstream-pricing-engine/
 │
-├── clickstream_pricing_engine.ipynb  # Jupyter Notebook pipeline (ETL, Training, & Audit)
+├── main.py                           # Python pipeline (ETL, Training, Charts, & Asset Export)
 ├── app.py                            # Operational interactive Streamlit web dashboard
+├── requirements.txt                  # Python dependencies
 │
 ├── Visualizations/                   # High-Definition system charts and evaluation graphs
+│   ├── feature_importance_of_conversion_rates.png
 │   ├── price_distribution_chart.png
 │   └── revenue_optimization_curve.png
 │
@@ -56,3 +58,21 @@ clickstream-pricing-engine/
     ├── dynamic_pricing_rf_model.pkl  # Trained Random Forest Regressor binary
     ├── model_feature_schema.pkl      # Structural column sequence checklist
     └── features_df.csv               # Pre-processed tabular product data summary
+```
+
+---
+
+## How to Run
+
+1. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Run the training & asset export pipeline:**
+   ```bash
+   python main.py
+   ```
+3. **Launch the Streamlit dashboard:**
+   ```bash
+   python -m streamlit run app.py
+   ```
